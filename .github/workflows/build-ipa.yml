@@ -11,38 +11,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Generate Xcode Project if needed
+      - name: Generate Xcode Project
         run: |
+          ls -la
           if [ ! -d *.xcodeproj ] && [ ! -d *.xcworkspace ]; then
-            if [ -f project.yml ] && command -v xcodegen >/dev/null 2>&1; then
+            if [ -f project.yml ]; then
+              if ! command -v xcodegen >/dev/null 2>&1; then
+                brew install xcodegen
+              fi
               xcodegen generate
             elif [ -f scripts/gen_project.py ]; then
-              python3 scripts/gen_project.py || true
+              python3 scripts/gen_project.py
             fi
           fi
+          ls -la
 
       - name: Build IPA
         run: |
-          SCHEME=$(xcodebuild -list -json 2>/dev/null | python3 -c "import sys,json; d=json.load(sys.stdin); p=d.get('project') or d.get('workspace') or {}; s=p.get('schemes',[]); print(s[0] if s else '')" 2>/dev/null || true)
-          [ -z "$SCHEME" ] && SCHEME="ROMEOFFHX"
           mkdir -p /tmp/build /tmp/ipa_payload/Payload
           if ls *.xcworkspace >/dev/null 2>&1; then
             WS=$(ls *.xcworkspace | head -n 1)
-            xcodebuild -workspace "$WS" -scheme "$SCHEME" -sdk iphoneos -configuration Release -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build || true
-          elif ls *.xcodeproj >/dev/null 2>&1; then
-            PRJ=$(ls *.xcodeproj | head -n 1)
-            xcodebuild -project "$PRJ" -scheme "$SCHEME" -sdk iphoneos -configuration Release -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build || true
-          fi
-          APP=$(find /tmp/build -name "*.app" -maxdepth 6 | head -n 1 || true)
-          if [ -n "$APP" ]; then
-            cp -R "$APP" /tmp/ipa_payload/Payload/
-            (cd /tmp/ipa_payload && zip -qry /tmp/ROMEOFFHX.ipa Payload)
-            ls -lh /tmp/ROMEOFFHX.ipa
+            SCHEME=$(xcodebuild -list -workspace "$WS" -json 2>/dev/null | python3 -c "import sys,json; s=json.load(sys.stdin).get('workspace',{}).get('schemes',[]); print(s[0] if s else '')" || true)
+            [ -z "$SCHEME" ] && SCHEME="ROMEOFFHX"
+            xcodebuild -workspace "$WS" -scheme "$SCHEME" -sdk iphoneos -configuration Release -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           else
-            echo "NO_APP_BUILT"
-            find /tmp/build -maxdepth 4 2>/dev/null || true
-            exit 1
+            PRJ=$(ls *.xcodeproj | head -n 1)
+            SCHEME=$(xcodebuild -list -project "$PRJ" -json 2>/dev/null | python3 -c "import sys,json; s=json.load(sys.stdin).get('project',{}).get('schemes',[]); print(s[0] if s else '')" || true)
+            [ -z "$SCHEME" ] && SCHEME="ROMEOFFHX"
+            xcodebuild -project "$PRJ" -scheme "$SCHEME" -sdk iphoneos -configuration Release -derivedDataPath /tmp/build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           fi
+          APP=$(find /tmp/build -name "*.app" -maxdepth 6 | head -n 1)
+          cp -R "$APP" /tmp/ipa_payload/Payload/
+          (cd /tmp/ipa_payload && zip -qry /tmp/ROMEOFFHX.ipa Payload)
+          ls -lh /tmp/ROMEOFFHX.ipa
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
