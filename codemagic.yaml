@@ -4,17 +4,26 @@ workflows:
     max_build_duration: 30
     instance_type: mac_mini_m2
     scripts:
-      - name: Install XcodeGen and generate project
+      - name: Generate project if needed
         script: |
-          brew install xcodegen || true
           if [ -f project.yml ]; then
-            xcodegen generate
+            if command -v xcodegen >/dev/null 2>&1 || brew install xcodegen; then
+              xcodegen generate || echo "xcodegen generate failed, continuing with existing xcodeproj"
+            else
+              echo "xcodegen unavailable, continuing with existing xcodeproj"
+            fi
           fi
+          ls -la
       - name: Build unsigned IPA
         script: |
-          PROJ=$(ls -d *.xcodeproj | head -n 1)
+          PROJ=$(ls -d *.xcodeproj 2>/dev/null | head -n 1)
+          if [ -z "$PROJ" ]; then
+            PROJ=$(find . -maxdepth 3 -name "*.xcodeproj" | head -n 1)
+          fi
+          echo "Using project: $PROJ"
+          xcodebuild -list -project "$PROJ" || true
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/,0' | tail -n +2 | sed 's/^[[:space:]]*//' | grep -v '^$' | head -n 1)
-          echo "Project: $PROJ | Scheme: $SCHEME"
+          echo "Using scheme: $SCHEME"
           xcodebuild -project "$PROJ" \
             -scheme "$SCHEME" \
             -configuration Release \
@@ -26,7 +35,9 @@ workflows:
             archive
           mkdir -p build/Payload
           APP_PATH=$(find build/ROMEOFFHX.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          echo "App path: $APP_PATH"
           cp -R "$APP_PATH" build/Payload/
           cd build && zip -qry ROMEOFFHX.ipa Payload
+          ls -lh ROMEOFFHX.ipa
     artifacts:
       - build/ROMEOFFHX.ipa
