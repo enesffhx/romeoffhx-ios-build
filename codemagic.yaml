@@ -1,0 +1,32 @@
+workflows:
+  ios-ipa-build:
+    name: Build ROMEOFFHX IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    scripts:
+      - name: Install XcodeGen and generate project
+        script: |
+          brew install xcodegen || true
+          if [ -f project.yml ]; then
+            xcodegen generate
+          fi
+      - name: Build unsigned IPA
+        script: |
+          PROJ=$(ls -d *.xcodeproj | head -n 1)
+          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/,0' | tail -n +2 | sed 's/^[[:space:]]*//' | grep -v '^$' | head -n 1)
+          echo "Project: $PROJ | Scheme: $SCHEME"
+          xcodebuild -project "$PROJ" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/ROMEOFFHX.xcarchive \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            archive
+          mkdir -p build/Payload
+          APP_PATH=$(find build/ROMEOFFHX.xcarchive/Products/Applications -maxdepth 1 -name "*.app" | head -n 1)
+          cp -R "$APP_PATH" build/Payload/
+          cd build && zip -qry ROMEOFFHX.ipa Payload
+    artifacts:
+      - build/ROMEOFFHX.ipa
