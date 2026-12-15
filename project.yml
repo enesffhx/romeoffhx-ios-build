@@ -2,7 +2,7 @@ name: ROMEOFFHX
 options:
   bundleIdPrefix: xyz.romeoffhx
   deploymentTarget:
-    iOS: "15.0"
+    iOS: "16.0"
 targets:
   ROMEOFFHX:
     type: application
@@ -14,6 +14,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: xyz.romeoffhx.app
         INFOPLIST_FILE: ROMEOFFHX/Resources/Info.plist
+        IPHONEOS_DEPLOYMENT_TARGET: "16.0"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual

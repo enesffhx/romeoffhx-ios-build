@@ -26,6 +26,7 @@ workflows:
             -derivedDataPath build/dd \
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
+            IPHONEOS_DEPLOYMENT_TARGET=16.0 \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             CLANG_ENABLE_EXPLICIT_MODULES=NO \
             CODE_SIGNING_ALLOWED=NO \
@@ -49,7 +50,7 @@ workflows:
           ls -lh build/ROMEOFFHX.ipa
           IPA_BYTES=$(wc -c < build/ROMEOFFHX.ipa)
           echo "IPA_BYTES=$IPA_BYTES"
-          test "$IPA_BYTES" -gt 5000
+          test "$IPA_BYTES" -gt 10000000
           unzip -l build/ROMEOFFHX.ipa
     artifacts:
       - build/ROMEOFFHX.ipa
