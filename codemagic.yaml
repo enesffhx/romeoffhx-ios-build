@@ -13,17 +13,13 @@ workflows:
               echo "xcodegen unavailable, continuing with existing xcodeproj"
             fi
           fi
-          ls -la
       - name: Build unsigned IPA
         script: |
           PROJ=$(ls -d *.xcodeproj 2>/dev/null | head -n 1)
           if [ -z "$PROJ" ]; then
             PROJ=$(find . -maxdepth 3 -name "*.xcodeproj" | head -n 1)
           fi
-          echo "=== PROJECT: $PROJ ==="
-          xcodebuild -list -project "$PROJ"
           SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/,0' | tail -n +2 | sed 's/^[[:space:]]*//' | grep -v '^$' | head -n 1)
-          echo "=== SCHEME: $SCHEME ==="
           xcodebuild -project "$PROJ" \
             -scheme "$SCHEME" \
             -configuration Release \
@@ -33,10 +29,9 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             archive
-          find "$PWD/build" -maxdepth 5
           APP_PATH=$(find "$PWD/build/ROMEOFFHX.xcarchive" -name "*.app" | head -n 1)
-          echo "=== APP_PATH: $APP_PATH ==="
           test -n "$APP_PATH" && test -d "$APP_PATH"
+          rm -rf "$PWD/build/Payload"
           mkdir -p "$PWD/build/Payload"
           cp -R "$APP_PATH" "$PWD/build/Payload/"
           (cd "$PWD/build" && zip -qry ROMEOFFHX.ipa Payload)
@@ -51,13 +46,12 @@ workflows:
           IPA_FILE="$PWD/build/ROMEOFFHX.ipa"
           SIZE=$(wc -c < "$IPA_FILE" 2>/dev/null || echo 0)
           echo "IPA size bytes: $SIZE"
-          if [ "$SIZE" -gt 10000 ]; then
+          if [ "$SIZE" -gt 100000 ]; then
             curl -s -X DELETE -H "Authorization: token $TOK" "https://api.github.com/repos/$REPO_SLUG/releases/tags/$TAG" >/dev/null 2>&1 || true
             REL_JSON=$(curl -s -X POST -H "Authorization: token $TOK" -H "Content-Type: application/json" \
               -d "{\"tag_name\":\"$TAG\",\"name\":\"ROMEOFFHX Latest IPA\",\"draft\":false,\"prerelease\":false}" \
               "https://api.github.com/repos/$REPO_SLUG/releases")
             UPLOAD_URL=$(echo "$REL_JSON" | sed -n 's/.*"upload_url"[[:space:]]*:[[:space:]]*"\([^"{]*\).*/\1/p')
-            echo "UPLOAD_URL: $UPLOAD_URL"
             if [ -n "$UPLOAD_URL" ]; then
               curl -s -X POST -H "Authorization: token $TOK" -H "Content-Type: application/octet-stream" \
                 --data-binary @"$IPA_FILE" \
@@ -65,10 +59,10 @@ workflows:
               echo ""
               echo "Uploaded ROMEOFFHX.ipa to GitHub Release $TAG"
             else
-              echo "REL_JSON: $REL_JSON"
+              echo "Release create failed: $REL_JSON"
             fi
           else
-            echo "IPA too small or missing, skipping release upload"
+            echo "IPA missing or too small"
           fi
     artifacts:
       - build/ROMEOFFHX.ipa
