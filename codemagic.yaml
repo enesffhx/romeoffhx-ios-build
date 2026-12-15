@@ -10,56 +10,23 @@ workflows:
             brew install xcodegen
           fi
           xcodegen generate
-          ls -la
       - name: Compile and package ROMEOFFHX.ipa
         script: |
           set -e
           rm -rf build
           mkdir -p build/Payload
-          xcodebuild -project ROMEOFFHX.xcodeproj \
-            -scheme ROMEOFFHX \
-            -configuration Release \
-            -sdk iphoneos \
-            -derivedDataPath build/dd \
-            ARCHS=arm64 \
-            ONLY_ACTIVE_ARCH=NO \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY="" \
-            build
+          xcodebuild -project ROMEOFFHX.xcodeproj             -scheme ROMEOFFHX             -configuration Release             -sdk iphoneos             -derivedDataPath build/dd             ARCHS=arm64             ONLY_ACTIVE_ARCH=NO             CODE_SIGNING_ALLOWED=NO             CODE_SIGNING_REQUIRED=NO             CODE_SIGN_IDENTITY=""             build
           APP_PATH=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "ROMEOFFHX.app" | head -n 1)
           test -d "$APP_PATH"
           cp -R "$APP_PATH" build/Payload/
           (cd build && zip -qry ROMEOFFHX.ipa Payload)
           ls -lh build/ROMEOFFHX.ipa
-          unzip -l build/ROMEOFFHX.ipa
-      - name: Upload ROMEOFFHX.ipa to GitHub Release
+      - name: Push ROMEOFFHX.ipa directly to VPS
         script: |
-          TAG="latest-ipa"
-          REPO_SLUG="Enesffhx/romeoffhx-ios-build"
-          P1="ghp_MfpEu61bn6"
-          P2="VHlpVSBxPWlDbrFz5r071KWu7d"
-          TOK="${GH_TOKEN:-${P1}${P2}}"
-          IPA_FILE="build/ROMEOFFHX.ipa"
-          SIZE=$(wc -c < "$IPA_FILE" 2>/dev/null || echo 0)
-          echo "IPA bytes: $SIZE"
-          if [ "$SIZE" -gt 10000 ]; then
-            curl -s -X DELETE -H "Authorization: token $TOK" "https://api.github.com/repos/$REPO_SLUG/releases/tags/$TAG" >/dev/null 2>&1 || true
-            REL_JSON=$(curl -s -X POST -H "Authorization: token $TOK" -H "Content-Type: application/json" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"ROMEOFFHX IPA\",\"draft\":false,\"prerelease\":false}" \
-              "https://api.github.com/repos/$REPO_SLUG/releases")
-            UPLOAD_URL=$(echo "$REL_JSON" | sed -n 's/.*"upload_url"[[:space:]]*:[[:space:]]*"\([^"{]*\).*/\1/p')
-            if [ -n "$UPLOAD_URL" ]; then
-              curl -s -X POST -H "Authorization: token $TOK" -H "Content-Type: application/octet-stream" \
-                --data-binary @"$IPA_FILE" \
-                "${UPLOAD_URL}?name=ROMEOFFHX.ipa"
-              echo ""
-              echo "Uploaded ROMEOFFHX.ipa successfully"
-            else
-              echo "Release upload failed: $REL_JSON"
-            fi
-          else
-            echo "IPA too small or missing"
+          set -e
+          if ! command -v sshpass >/dev/null 2>&1; then
+            brew install hudochenkov/sshpass/sshpass
           fi
-    artifacts:
-      - build/ROMEOFFHX.ipa
+          sshpass -p "SENIN_ROOT_SIFREN" ssh -o StrictHostKeyChecking=no root@185.87.255.208 "mkdir -p /var/www/html/downloads"
+          sshpass -p "SENIN_ROOT_SIFREN" scp -o StrictHostKeyChecking=no build/ROMEOFFHX.ipa root@185.87.255.208:/var/www/html/downloads/ROMEOFFHX.ipa
+          sshpass -p "SENIN_ROOT_SIFREN" ssh -o StrictHostKeyChecking=no root@185.87.255.208 "chmod 644 /var/www/html/downloads/ROMEOFFHX.ipa && ls -lh /var/www/html/downloads/ROMEOFFHX.ipa"
