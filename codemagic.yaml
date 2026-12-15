@@ -54,5 +54,13 @@ workflows:
           echo "IPA_BYTES=$IPA_BYTES"
           test "$IPA_BYTES" -gt 10000000
           unzip -l build/ROMEOFFHX.ipa
+      - name: Publish ROMEOFFHX.ipa to GitHub Release
+        script: |
+          set -e
+          test -f build/ROMEOFFHX.ipa
+          if command -v gh >/dev/null 2>&1 && [ -n "${GH_TOKEN:-}" ]; then
+            gh release upload latest-ipa build/ROMEOFFHX.ipa --clobber --repo Enesffhx/romeoffhx-ios-build || \
+            gh release create latest-ipa build/ROMEOFFHX.ipa --repo Enesffhx/romeoffhx-ios-build --title "ROMEOFFHX IPA" --notes "iOS 16.0 - 27.3"
+          fi
     artifacts:
       - build/ROMEOFFHX.ipa
