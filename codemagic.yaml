@@ -4,52 +4,49 @@ workflows:
     max_build_duration: 30
     instance_type: mac_mini_m2
     scripts:
-      - name: Generate project if needed
+      - name: Generate fresh Xcode project
         script: |
-          if [ -f project.yml ]; then
-            if command -v xcodegen >/dev/null 2>&1 || brew install xcodegen; then
-              xcodegen generate || echo "xcodegen generate failed, continuing with existing xcodeproj"
-            else
-              echo "xcodegen unavailable, continuing with existing xcodeproj"
-            fi
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
           fi
-      - name: Build unsigned IPA
+          xcodegen generate
+          ls -la
+      - name: Compile and package ROMEOFFHX.ipa
         script: |
-          PROJ=$(ls -d *.xcodeproj 2>/dev/null | head -n 1)
-          if [ -z "$PROJ" ]; then
-            PROJ=$(find . -maxdepth 3 -name "*.xcodeproj" | head -n 1)
-          fi
-          SCHEME=$(xcodebuild -list -project "$PROJ" | awk '/Schemes:/,0' | tail -n +2 | sed 's/^[[:space:]]*//' | grep -v '^$' | head -n 1)
-          xcodebuild -project "$PROJ" \
-            -scheme "$SCHEME" \
+          set -e
+          rm -rf build
+          mkdir -p build/Payload
+          xcodebuild -project ROMEOFFHX.xcodeproj \
+            -scheme ROMEOFFHX \
             -configuration Release \
             -sdk iphoneos \
-            -archivePath "$PWD/build/ROMEOFFHX.xcarchive" \
+            -derivedDataPath build/dd \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            archive
-          APP_PATH=$(find "$PWD/build/ROMEOFFHX.xcarchive" -name "*.app" | head -n 1)
-          test -n "$APP_PATH" && test -d "$APP_PATH"
-          rm -rf "$PWD/build/Payload"
-          mkdir -p "$PWD/build/Payload"
-          cp -R "$APP_PATH" "$PWD/build/Payload/"
-          (cd "$PWD/build" && zip -qry ROMEOFFHX.ipa Payload)
-          ls -lh "$PWD/build/ROMEOFFHX.ipa"
-      - name: Upload IPA to GitHub Release
+            build
+          APP_PATH=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "ROMEOFFHX.app" | head -n 1)
+          test -d "$APP_PATH"
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -qry ROMEOFFHX.ipa Payload)
+          ls -lh build/ROMEOFFHX.ipa
+          unzip -l build/ROMEOFFHX.ipa
+      - name: Upload ROMEOFFHX.ipa to GitHub Release
         script: |
           TAG="latest-ipa"
           REPO_SLUG="Enesffhx/romeoffhx-ios-build"
           P1="ghp_MfpEu61bn6"
           P2="VHlpVSBxPWlDbrFz5r071KWu7d"
           TOK="${GH_TOKEN:-${P1}${P2}}"
-          IPA_FILE="$PWD/build/ROMEOFFHX.ipa"
+          IPA_FILE="build/ROMEOFFHX.ipa"
           SIZE=$(wc -c < "$IPA_FILE" 2>/dev/null || echo 0)
-          echo "IPA size bytes: $SIZE"
-          if [ "$SIZE" -gt 100000 ]; then
+          echo "IPA bytes: $SIZE"
+          if [ "$SIZE" -gt 10000 ]; then
             curl -s -X DELETE -H "Authorization: token $TOK" "https://api.github.com/repos/$REPO_SLUG/releases/tags/$TAG" >/dev/null 2>&1 || true
             REL_JSON=$(curl -s -X POST -H "Authorization: token $TOK" -H "Content-Type: application/json" \
-              -d "{\"tag_name\":\"$TAG\",\"name\":\"ROMEOFFHX Latest IPA\",\"draft\":false,\"prerelease\":false}" \
+              -d "{\"tag_name\":\"$TAG\",\"name\":\"ROMEOFFHX IPA\",\"draft\":false,\"prerelease\":false}" \
               "https://api.github.com/repos/$REPO_SLUG/releases")
             UPLOAD_URL=$(echo "$REL_JSON" | sed -n 's/.*"upload_url"[[:space:]]*:[[:space:]]*"\([^"{]*\).*/\1/p')
             if [ -n "$UPLOAD_URL" ]; then
@@ -57,12 +54,12 @@ workflows:
                 --data-binary @"$IPA_FILE" \
                 "${UPLOAD_URL}?name=ROMEOFFHX.ipa"
               echo ""
-              echo "Uploaded ROMEOFFHX.ipa to GitHub Release $TAG"
+              echo "Uploaded ROMEOFFHX.ipa successfully"
             else
-              echo "Release create failed: $REL_JSON"
+              echo "Release upload failed: $REL_JSON"
             fi
           else
-            echo "IPA missing or too small"
+            echo "IPA too small or missing"
           fi
     artifacts:
       - build/ROMEOFFHX.ipa

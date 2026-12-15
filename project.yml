@@ -1,108 +1,22 @@
 name: ROMEOFFHX
 options:
+  bundleIdPrefix: xyz.romeoffhx
   deploymentTarget:
-    iOS: \"16.0\"
+    iOS: "15.0"
 targets:
   ROMEOFFHX:
     type: application
     platform: iOS
     sources:
-      - path: ThreeOneOSFive/App.swift
-      - path: ThreeOneOSFive/ContentView.swift
-      - path: ThreeOneOSFive/RomeoffhxPanelBridge.swift
-      - path: ThreeOneOSFive/RomeoffhxRuntimeShims.swift
-      - path: ThreeOneOSFive/views/AppDataBrowserView.swift
-      - path: ThreeOneOSFive/views/BundleIDInspectorView.swift
-      - path: ThreeOneOSFive/views/CleanerView.swift
-      - path: ThreeOneOSFive/views/DesignSystem.swift
-      - path: ThreeOneOSFive/views/FileBrowserView.swift
-      - path: ThreeOneOSFive/views/FilesTabControls.swift
-      - path: ThreeOneOSFive/views/FilesTabSwitcherView.swift
-      - path: ThreeOneOSFive/views/FolderPatchSelectionView.swift
-      - path: ThreeOneOSFive/views/LicenseViews.swift
-      - path: ThreeOneOSFive/views/LogView.swift
-      - path: ThreeOneOSFive/views/OnboardingView.swift
-      - path: ThreeOneOSFive/views/PatchProjectEditorView.swift
-      - path: ThreeOneOSFive/views/PatchProjectsView.swift
-      - path: ThreeOneOSFive/views/RepositoryHomeView.swift
-      - path: ThreeOneOSFive/views/RepositoryMarketplaceView.swift
-      - path: ThreeOneOSFive/views/RepositorySourcesView.swift
-      - path: ThreeOneOSFive/views/SettingsView.swift
-      - path: ThreeOneOSFive/views/WallpaperLabView.swift
-      - path: ThreeOneOSFive/kexploit/kexploit_opa334.m
-      - path: ThreeOneOSFive/kexploit/krw.m
-      - path: ThreeOneOSFive/kexploit/kutils.m
-      - path: ThreeOneOSFive/kexploit/offsets.m
-      - path: ThreeOneOSFive/kexploit/sandbox_escape.m
-      - path: ThreeOneOSFive/kexploit/vnode.m
-      - path: ThreeOneOSFive/exploit/bad_query.c
-      - path: ThreeOneOSFive/exploit/mcm_bridge.m
-      - path: ThreeOneOSFive/exploit/wallpaper_zip.c
-      - path: ThreeOneOSFive/helpers/AntiDetection.m
-      - path: ThreeOneOSFive/helpers/AppIconHelper.m
-      - path: ThreeOneOSFive/helpers/AppTabNavigationState.swift
-      - path: ThreeOneOSFive/helpers/BundledFunctionCatalog.swift
-      - path: ThreeOneOSFive/helpers/CleanerCatalog.swift
-      - path: ThreeOneOSFive/helpers/ContainerBrowserLogic.swift
-      - path: ThreeOneOSFive/helpers/ContainerIdentityResolver.swift
-      - path: ThreeOneOSFive/helpers/ContainerStore.swift
-      - path: ThreeOneOSFive/helpers/ContentUpdateController.swift
-      - path: ThreeOneOSFive/helpers/DeviceHWID.swift
-      - path: ThreeOneOSFive/helpers/DevicePatchService.swift
-      - path: ThreeOneOSFive/helpers/DisplayIdentity.m
-      - path: ThreeOneOSFive/helpers/DisplayIdentityAttribution.swift
-      - path: ThreeOneOSFive/helpers/FileBrowserMetadata.swift
-      - path: ThreeOneOSFive/helpers/FileManagerService.swift
-      - path: ThreeOneOSFive/helpers/FileOperationCoordinator.swift
-      - path: ThreeOneOSFive/helpers/FileReplacementService.swift
-      - path: ThreeOneOSFive/helpers/KernelExploit.swift
-      - path: ThreeOneOSFive/helpers/LicenseAPI.swift
-      - path: ThreeOneOSFive/helpers/LicenseSessionController.swift
-      - path: ThreeOneOSFive/helpers/LicensingModels.swift
-      - path: ThreeOneOSFive/helpers/LimitedCleanerService.swift
-      - path: ThreeOneOSFive/helpers/Localization.swift
-      - path: ThreeOneOSFive/helpers/MG.swift
-      - path: ThreeOneOSFive/helpers/PackageRepositoryModels.swift
-      - path: ThreeOneOSFive/helpers/PackageRepositoryStore.swift
-      - path: ThreeOneOSFive/helpers/PatchDraftCoordinator.swift
-      - path: ThreeOneOSFive/helpers/PatchDraftService.swift
-      - path: ThreeOneOSFive/helpers/PatchKeyStore.swift
-      - path: ThreeOneOSFive/helpers/PatchPackageCodec.swift
-      - path: ThreeOneOSFive/helpers/PatchPayloadMerge.swift
-      - path: ThreeOneOSFive/helpers/PatchProjectLibrary.swift
-      - path: ThreeOneOSFive/helpers/PatchProjectModels.swift
-      - path: ThreeOneOSFive/helpers/PatchProjectStore.swift
-      - path: ThreeOneOSFive/helpers/PatchTransaction.swift
-      - path: ThreeOneOSFive/helpers/PatchWorkspaceService.swift
-      - path: ThreeOneOSFive/helpers/RepositoryPresentationSupport.swift
-      - path: ThreeOneOSFive/helpers/RuntimeBox.swift
-      - path: ThreeOneOSFive/helpers/RuntimeGuard.swift
-      - path: ThreeOneOSFive/helpers/RuntimeMaterial.generated.swift
-      - path: ThreeOneOSFive/helpers/RuntimeMaterial.swift
-      - path: ThreeOneOSFive/helpers/RuntimePermit.swift
-      - path: ThreeOneOSFive/helpers/SBX.swift
-      - path: ThreeOneOSFive/helpers/SecureLicenseIdentity.swift
-      - path: ThreeOneOSFive/helpers/SecureZIPArchive.swift
-      - path: ThreeOneOSFive/helpers/SupportPolicy.swift
-      - path: ThreeOneOSFive/helpers/Utils.swift
-      - path: ThreeOneOSFive/helpers/VitaPatchController.swift
-      - path: ThreeOneOSFive/helpers/WallpaperInstaller.swift
-      - path: ThreeOneOSFive/helpers/WallpaperLabModels.swift
-      - path: ThreeOneOSFive/helpers/WallpaperLabService.swift
-      - path: ThreeOneOSFive/helpers/ZIPArchiveExtractor.swift
-      - path: ThreeOneOSFive/helpers/ZIPArchiveWriter.swift
-      - path: ThreeOneOSFive/helpers/gx_runtime.c
-      - path: ThreeOneOSFive/Assets.xcassets
-        buildPhase: resources
+      - path: ROMEOFFHX/Sources
+      - path: ROMEOFFHX/Resources
     settings:
       base:
-        PRODUCT_NAME: ROMEOFFHX
-        PRODUCT_BUNDLE_IDENTIFIER: com.romeoffhx.app
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
-        CODE_SIGNING_STYLE: Manual
+        PRODUCT_BUNDLE_IDENTIFIER: xyz.romeoffhx.app
+        INFOPLIST_FILE: ROMEOFFHX/Resources/Info.plist
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Manual
         DEVELOPMENT_TEAM: ""
         PROVISIONING_PROFILE_SPECIFIER: ""
-        SIGNING_IDENTITY: ""
-        TARGETED_DEVICE_FAMILY: "1,2"
-        SWIFT_VERSION: "5.0"
-        SWIFT_OBJC_BRIDGING_HEADER: ThreeOneOSFive/ROMEOFFHX-Bridging-Header.h
+        CODE_SIGN_IDENTITY: ""
