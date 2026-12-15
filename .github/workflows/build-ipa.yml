@@ -1,0 +1,57 @@
+name: Build ROMEOFFHX IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Generate Xcode project
+        run: |
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen generate
+
+      - name: Compile and package ROMEOFFHX.ipa
+        run: |
+          set -e
+          set -o pipefail
+          rm -rf build
+          mkdir -p build/Payload
+          xcodebuild -project ROMEOFFHX.xcodeproj \
+            -scheme ROMEOFFHX \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/dd \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            SWIFT_ENABLE_EXPLICIT_MODULES=NO \
+            CLANG_ENABLE_EXPLICIT_MODULES=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE="" \
+            DEVELOPMENT_TEAM="" \
+            build | tail -n 50
+          APP_PATH=$(find build/dd/Build/Products/Release-iphoneos -maxdepth 1 -name "*.app" | head -n 1)
+          test -n "$APP_PATH" && test -d "$APP_PATH"
+          BIN_PATH="$APP_PATH/$(basename "${APP_PATH%.app}")"
+          test -f "$BIN_PATH"
+          ls -lh "$BIN_PATH"
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -qry ROMEOFFHX.ipa Payload)
+          ls -lh build/ROMEOFFHX.ipa
+          unzip -l build/ROMEOFFHX.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROMEOFFHX-IPA
+          path: build/ROMEOFFHX.ipa
