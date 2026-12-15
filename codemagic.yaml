@@ -27,6 +27,8 @@ workflows:
             ARCHS=arm64 \
             ONLY_ACTIVE_ARCH=NO \
             IPHONEOS_DEPLOYMENT_TARGET=16.0 \
+            MARKETING_VERSION=27.3 \
+            CURRENT_PROJECT_VERSION=27.3 \
             SWIFT_ENABLE_EXPLICIT_MODULES=NO \
             CLANG_ENABLE_EXPLICIT_MODULES=NO \
             CODE_SIGNING_ALLOWED=NO \

@@ -15,6 +15,8 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: xyz.romeoffhx.app
         INFOPLIST_FILE: ROMEOFFHX/Resources/Info.plist
         IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+        MARKETING_VERSION: "27.3"
+        CURRENT_PROJECT_VERSION: "27.3"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_STYLE: Manual
