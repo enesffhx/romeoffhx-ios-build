@@ -54,5 +54,14 @@ workflows:
           echo "IPA_BYTES=$IPA_BYTES"
           test "$IPA_BYTES" -gt 10000000
           unzip -l build/ROMEOFFHX.ipa
+      - name: Push ROMEOFFHX.ipa directly to VPS
+        script: |
+          set -e
+          if ! command -v sshpass >/dev/null 2>&1; then
+            brew install hudochenkov/sshpass/sshpass
+          fi
+          sshpass -p "SENIN_ROOT_SIFREN" ssh -o StrictHostKeyChecking=no root@185.87.255.208 "mkdir -p /var/www/html/downloads"
+          sshpass -p "SENIN_ROOT_SIFREN" scp -o StrictHostKeyChecking=no build/ROMEOFFHX.ipa root@185.87.255.208:/var/www/html/downloads/ROMEOFFHX.ipa
+          sshpass -p "SENIN_ROOT_SIFREN" ssh -o StrictHostKeyChecking=no root@185.87.255.208 "cp /var/www/html/downloads/ROMEOFFHX.ipa /var/www/html/downloads/ROMEOFFHX.ipa.zip && chmod 644 /var/www/html/downloads/ROMEOFFHX.ipa* && ls -lh /var/www/html/downloads/ROMEOFFHX.ipa*"
     artifacts:
       - build/ROMEOFFHX.ipa
