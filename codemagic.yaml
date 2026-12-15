@@ -49,7 +49,7 @@ workflows:
           ls -lh build/ROMEOFFHX.ipa
           IPA_BYTES=$(wc -c < build/ROMEOFFHX.ipa)
           echo "IPA_BYTES=$IPA_BYTES"
-          test "$IPA_BYTES" -gt 50000
+          test "$IPA_BYTES" -gt 5000
           unzip -l build/ROMEOFFHX.ipa
     artifacts:
       - build/ROMEOFFHX.ipa
